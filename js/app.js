@@ -4,13 +4,13 @@
  * code-strip metric bars, request ladder, and cheeky light-mode refusal cameo.
  */
 
-import { initNavigation } from './modules/navigation.js?v=3.1';
-import { initProjects } from './modules/projects.js?v=3.0';
-import { initContact } from './modules/contact.js?v=3.0';
-import { initAmbientRadio } from './modules/ambient.js?v=5.2';
+import { initNavigation } from './modules/navigation.js?v=6.0';
+import { initProjects } from './modules/projects.js?v=6.2';
+import { initContact } from './modules/contact.js?v=6.0';
+import { initAmbientRadio } from './modules/ambient.js?v=6.0';
 
-// Real Python/FastAPI/Redis/PostgreSQL source texture from Abdul Samad's backend repos
-const SRC = `from fastapi import APIRouter, Depends, HTTPException, status from sqlalchemy.ext.asyncio import AsyncSession from sqlalchemy import select, update from app.core.redis import redis_client from app.core.security import verify_jwt, require_role router = APIRouter(prefix="/api/v1/bookings", tags=["Bookings"]) @router.post("/reserve", status_code=status.HTTP_201_CREATED) async def reserve_seat(payload: SeatReservationCreate, user: User = Depends(require_role("buyer", "admin")), db: AsyncSession = Depends(get_db)): lock_key = f"lock:event:{payload.event_id}:seat:{payload.seat_no}" async with redis_client.lock(lock_key, timeout=10, blocking_timeout=2): stmt = select(EventSeat).where(EventSeat.event_id == payload.event_id, EventSeat.seat_no == payload.seat_no).with_for_update() seat = (await db.execute(stmt)).scalar_one_or_none() if not seat or seat.is_reserved: raise HTTPException(status_code=409, detail="Seat already reserved by another transaction") seat.is_reserved = True seat.reserved_by = user.id booking = Booking(user_id=user.id, event_id=payload.event_id, seat_id=seat.id, status=BookingStatus.CONFIRMED) db.add(booking) await db.commit() await db.refresh(booking) return booking `;
+// Real Python/FastAPI/SQLAlchemy/Redis source texture from Abdul Samad's Event-Booking-Ticketing-API
+const SRC = `from fastapi import APIRouter, BackgroundTasks, Depends, status, HTTPException from sqlalchemy.orm import Session seats = db.query(model.InventoryItems).filter(model.InventoryItems.id.in_(booking_in.assigned_unit_ids), model.InventoryItems.service_id == service.id).order_by(model.InventoryItems.id.asc()).with_for_update().all() for seat in seats: if seat.status != model.ItemStatus.AVAILABLE: raise HTTPException(status_code=409, detail="Seat unavailable") seat.status = model.ItemStatus.RESERVED db.add(new_booking); db.commit(); db.refresh(new_booking) background_tasks.add_task(invalidate_services_cache, service_id=service.id, redis=redis) `;
 
 const HOLO = [[127, 227, 245], [180, 156, 255], [255, 159, 216]];
 const GLYPHS = "01<>{}[]=+*#%$/\\|";
@@ -89,51 +89,52 @@ function initHeroField() {
       id: "booking",
       name: "Pipeline: Concurrency Lock",
       lines: [
-        "[CLIENT: POST /reserve]",
+        "[POST /bookings]",
         "           │",
         "           ▼",
-        "[FASTAPI ASYNC ROUTER]",
+        "[FASTAPI ROUTER]",
         "           │",
         "           ▼",
-        "[REDIS LOCK: ACQUIRED]",
+        "[REDIS: RATE LIMIT]",
         "           │",
         "           ▼",
         "[PG: SELECT FOR UPDATE]",
         "           │",
         "           ▼",
-        "[201 CREATED: 0 RACES]"
+        "[201 CREATED: 0 OVERSOLD]"
       ]
     },
     {
       id: "taskflow",
       name: "Pipeline: Multi-Tenant RBAC",
       lines: [
-        "[TENANT: GET /projects]",
+        "[GET /workspaces/projects]",
         "           │",
         "           ▼",
-        "[REDIS: RATE LIMIT <1ms]",
+        "[REDIS: FAIL-OPEN LIMIT]",
         "           │",
         "           ▼",
-        "[JWT WORKSPACE RBAC]",
+        "[JWT + token_version]",
         "           │",
         "           ▼",
-        "[PG: TENANT ISOLATION]",
+        "[RBAC: RequireWorkspaceRole]",
         "           │",
         "           ▼",
-        "[200 OK: CACHED TO REDIS]"
+        "[200 OK: TENANT SCOPED]"
       ]
     }
   ];
 
   let currentPipelineIdx = 0;
+  let pipelineOffset = 0;
   const bg = document.createElement("canvas");
   let ctx, W, H, CW, LH, FS, COLS, ROWS, bgRow = -1;
-  let frozen = reduce, onScreen = true, started = true, t0 = performance.now(), tPause = 0, last = 0;
+  let frozen = reduce, onScreen = true, started = true, t0 = null, tPause = 0, last = 0;
   let pipelineCells = [];
 
   function mapPipelineCells() {
     pipelineCells = [];
-    const pipe = PIPELINES[currentPipelineIdx];
+    const pipe = PIPELINES[currentPipelineIdx] || PIPELINES[0];
     const isMobile = W <= 900;
     const rawLines = isMobile
       ? pipe.lines.filter((_, idx) => idx % 3 !== 1)
@@ -142,14 +143,14 @@ function initHeroField() {
 
     let c0, r0;
     if (!isMobile) {
-      c0 = Math.max(0, Math.floor(COLS * 0.72 - maxLineLen / 2));
-      r0 = Math.max(1, Math.floor((ROWS - rawLines.length) * 0.46));
+      c0 = Math.max(0, Math.floor(COLS * 0.76 - maxLineLen / 2));
+      r0 = Math.max(2, Math.floor((ROWS - rawLines.length) * 0.5));
     } else {
       c0 = Math.max(0, Math.floor((COLS - maxLineLen) / 2));
       const introEl = cv.parentElement?.querySelector(".intro");
-      const introTop = introEl ? introEl.offsetTop : 270;
-      const topRow = Math.ceil(74 / LH);
-      const availRows = Math.floor((introTop - 14) / LH) - topRow;
+      const introTop = introEl ? introEl.offsetTop : 250;
+      const topRow = Math.ceil(72 / LH);
+      const availRows = Math.floor((introTop - 12) / LH) - topRow;
       r0 = topRow + Math.max(0, Math.floor((availRows - rawLines.length) / 2));
     }
 
@@ -193,7 +194,8 @@ function initHeroField() {
   }
 
   const charAt = (x, y, row) => {
-    const ch = SRC[((y + row) * COLS + x) % SRC.length];
+    const idx = (((y + row) * COLS + x) % SRC.length + SRC.length) % SRC.length;
+    const ch = SRC[idx];
     return ch === " " ? "·" : ch;
   };
 
@@ -204,13 +206,17 @@ function initHeroField() {
     b.fillStyle = "#1e1b19";
     for (let y = 0; y < ROWS; y++) {
       let line = "";
-      for (let x = 0; x < COLS; x++) line += SRC[((y + row) * COLS + x) % SRC.length];
+      for (let x = 0; x < COLS; x++) {
+        const idx = (((y + row) * COLS + x) % SRC.length + SRC.length) % SRC.length;
+        line += SRC[idx];
+      }
       b.fillText(line, 0, (y + 1) * LH);
     }
     bgRow = row;
   }
 
   function frame(t) {
+    t = Math.max(0, Number.isFinite(t) ? t : 0);
     const row = Math.floor(t * 1.05);
     if (row !== bgRow) drawBg(row);
     ctx.clearRect(0, 0, W, H);
@@ -230,7 +236,7 @@ function initHeroField() {
 
     // Auto-rotate pipelines every 9 seconds if not frozen
     if (!frozen) {
-      const pIdx = Math.floor(t / 9) % PIPELINES.length;
+      const pIdx = (Math.floor(t / 9) + pipelineOffset) % PIPELINES.length;
       if (pIdx !== currentPipelineIdx) {
         currentPipelineIdx = pIdx;
         mapPipelineCells();
@@ -285,19 +291,23 @@ function initHeroField() {
     ctx.globalAlpha = 1;
   }
 
-  const now = () => (frozen ? tPause : (performance.now() - t0) / 1000);
+  const now = () => (frozen ? tPause : t0 === null ? 0 : Math.max(0, (performance.now() - t0) / 1000));
 
   function tick(ms) {
+    if (t0 === null) t0 = ms - tPause * 1000;
     if (started && !frozen && onScreen && !document.hidden && ms - last > 33) {
       last = ms;
-      frame((ms - t0) / 1000);
+      frame(Math.max(0, (ms - t0) / 1000));
     }
     requestAnimationFrame(tick);
   }
 
   function setFrozen(f) {
-    if (f) tPause = now();
-    else t0 = performance.now() - tPause * 1000;
+    if (f) {
+      tPause = now();
+    } else {
+      t0 = null;
+    }
     frozen = f;
     if (f) frame(tPause);
     if (btn) {
@@ -310,9 +320,10 @@ function initHeroField() {
   // Interactive pipeline switcher pill
   if (pipelineBtn) {
     pipelineBtn.addEventListener("click", () => {
-      currentPipelineIdx = (currentPipelineIdx + 1) % PIPELINES.length;
+      pipelineOffset = (pipelineOffset + 1) % PIPELINES.length;
+      currentPipelineIdx = (Math.floor(now() / 9) + pipelineOffset) % PIPELINES.length;
       mapPipelineCells();
-      if (frozen) frame(now());
+      frame(now());
     });
   }
 
@@ -358,184 +369,196 @@ function initDecodeHeadings() {
   });
 }
 
-// 01 Interactive Split-Pane Code & Architecture Inspector
+// Interactive Split-Pane Code & Architecture Inspector (verbatim excerpts linked to GitHub commits)
 function initCodeInspector() {
   const rv = $("#rv");
   if (!rv) return;
 
   const DATA = {
     booking: {
-      cmd: "inspect --repo event-booking-ticketing-api",
+      cmd: "inspect --repo Event-Booking-Ticketing-API --commit 20aa169",
       github: "https://github.com/abdulsamadchishti07/Event-Booking-Ticketing-API",
       projectId: "event-booking-ticketing-api",
-      summary: "High-concurrency FastAPI + PostgreSQL 16 + Redis 7 backend benchmarked with 100 concurrent buyers on 20 seats (0 oversold), 3× linear cluster scaling (~1,500 req/s), and idempotent Stripe settlement.",
+      summary: "FastAPI + PostgreSQL 16 + Redis 7 backend. Verbatim excerpts from commit 20aa169 covering deterministic row locks, Argon2id concurrency limits, and idempotent Stripe webhooks.",
       files: [
         {
-          name: "app/api/v1/bookings.py",
-          tag: "concurrency guard",
+          name: "app/routers/bookings.py",
+          tag: "pessimistic lock",
+          url: "https://github.com/abdulsamadchishti07/Event-Booking-Ticketing-API/blob/20aa1690197f22a549a3c9a803649a9b043ac2ad/app/routers/bookings.py#L126-L187",
           lines: [
-            [12, "@router.post('/reserve', status_code=201)"],
-            [13, "async def reserve_seat(payload: ReserveSchema, db: AsyncSession = Depends(get_db)):"],
-            [14, "    lock_key = f'lock:event:{payload.event_id}:seat:{payload.seat_no}'"],
-            [15, "    async with redis_client.lock(lock_key, timeout=10, blocking_timeout=2):"],
-            [16, "        stmt = ("],
-            [17, "            select(EventSeat)"],
-            [18, "            .where(EventSeat.id == payload.seat_id)"],
-            [19, "            .with_for_update()"],
-            [20, "        )"],
-            [21, "        seat = (await db.execute(stmt)).scalar_one_or_none()"],
-            [22, "        if not seat or seat.is_reserved:"],
-            [23, "            raise HTTPException(409, 'Seat already booked')"],
-            [24, "        seat.is_reserved = True"],
-            [25, "        await db.commit()"]
+            [126, "# PESSIMISTIC LOCK: Lock the exact requested seat rows ordered deterministically"],
+            [127, "seats = db.query(model.InventoryItems).filter("],
+            [128, "    model.InventoryItems.id.in_(booking_in.assigned_unit_ids),"],
+            [129, "    model.InventoryItems.service_id == service.id"],
+            [130, ").order_by(model.InventoryItems.id.asc()).with_for_update().all()"],
+            [133, "if len(seats) != len(booking_in.assigned_unit_ids):"],
+            [134, "    raise HTTPException(status_code=404, detail='Seats not found')"],
+            [149, "for seat in seats:"],
+            [150, "    if seat.status != model.ItemStatus.AVAILABLE:"],
+            [151, "        raise HTTPException(status_code=409, detail=f\"Seat '{seat.identifier_code}' unavailable\")"],
+            [157, "for seat in seats:"],
+            [158, "    seat.status = model.ItemStatus.RESERVED"],
+            [182, "db.add(new_booking)"],
+            [183, "db.commit()"],
+            [186, "background_tasks.add_task(invalidate_services_cache, service_id=service.id, redis=redis)"]
           ]
         },
         {
-          name: "app/services/auth_service.py",
-          tag: "lockout & rotation",
+          name: "app/routers/auth/auth.py",
+          tag: "argon2 cap & lockout",
+          url: "https://github.com/abdulsamadchishti07/Event-Booking-Ticketing-API/blob/20aa1690197f22a549a3c9a803649a9b043ac2ad/app/routers/auth/auth.py#L73-L121",
           lines: [
-            [31, "async def authenticate_user(email: str, password: str, db: AsyncSession):"],
-            [32, "    user = await get_user_by_email(db, email)"],
-            [33, "    if user.failed_attempts >= MAX_LOGIN_ATTEMPTS and user.locked_until > now():"],
-            [34, "        raise HTTPException(423, 'Account temporarily locked due to brute-force attempts')"],
-            [35, "    if not verify_password(password, user.password_hash):"],
-            [36, "        user.failed_attempts += 1"],
-            [37, "        await db.commit()"],
-            [38, "        raise HTTPException(401, 'Invalid credentials')"],
-            [39, "    return issue_rotated_token_pair(user_id=user.id, role=user.role)"]
+            [73, "user = await run_in_threadpool(lambda: db.query(model.User).filter(func.lower(model.User.email) == email_clean).first())"],
+            [74, "password_to_check = user.password_hash if user else DUMMY_PASSWORD_HASH"],
+            [80, "active_hashes = await redis_client.redis_client.eval(lua_incr, 1, 'concurrency:auth_hash', 10)"],
+            [81, "if active_hashes > settings.max_concurrent_auth_hashes:"],
+            [83, "    await redis_client.redis_client.eval(lua_decr, 1, 'concurrency:auth_hash')"],
+            [84, "    raise HTTPException(status_code=429, detail='Server busy', headers={'Retry-After': '2'})"],
+            [96, "is_valid_password = await run_in_threadpool(utils.verify_password, user_credentials.password, password_to_check)"],
+            [105, "if not user or not is_valid_password:"],
+            [106, "    failed_attempts = await redis_client.redis_client.incr(failed_key_ip)"],
+            [115, "    if failed_attempts >= 5:"],
+            [116, "        await redis_client.redis_client.set(lock_key_ip, 'locked', ex=900)"],
+            [118, "        raise HTTPException(status_code=403, detail='Account locked for 15 minutes')"]
           ]
         },
         {
-          name: "app/services/webhook_service.py",
-          tag: "idempotent settlement",
+          name: "app/routers/payments.py",
+          tag: "idempotent webhook",
+          url: "https://github.com/abdulsamadchishti07/Event-Booking-Ticketing-API/blob/20aa1690197f22a549a3c9a803649a9b043ac2ad/app/routers/payments.py#L332-L510",
           lines: [
-            [42, "@router.post('/webhook/stripe')"],
-            [43, "async def stripe_webhook(request: Request, db: AsyncSession = Depends(get_db)):"],
-            [44, "    payload = await request.body()"],
-            [45, "    sig_header = request.headers.get('stripe-signature')"],
-            [46, "    event = stripe.Webhook.construct_event(payload, sig_header, STRIPE_WEBHOOK_SECRET)"],
-            [47, "    if event['type'] == 'payment_intent.succeeded':"],
-            [48, "        pi = event['data']['object']"],
-            [49, "        await confirm_booking_idempotent(db, payment_intent_id=pi['id'])"],
-            [50, "    elif event['type'] == 'payment_intent.payment_failed':"],
-            [51, "        await record_failed_payment(db, pi['id'])  # Preserves 10m hold for retries"],
-            [52, "    return {'status': 'processed'}"]
+            [333, "event = stripe.Webhook.construct_event(payload, stripe_signature, settings.STRIPE_WEBHOOK_SECRET)"],
+            [347, "event_type = event.get('type')"],
+            [348, "data_obj = event.get('data', {}).get('object', {})"],
+            [349, "payment_intent_id = data_obj.get('id')"],
+            [379, "if event_type == 'payment_intent.succeeded':"],
+            [387, "    if payment.status == model.PaymentStatus.SUCCEEDED:"],
+            [388, "        return {'status': 'already_processed'}"],
+            [446, "    if not can_confirm:"],
+            [449, "        await run_in_threadpool(stripe.Refund.create, payment_intent=payment_intent_id,"],
+            [454, "            idempotency_key=f'auto_refund_{payment_intent_id}')"],
+            [499, "elif event_type == 'payment_intent.payment_failed':"],
+            [501, "    if payment.status in (model.PaymentStatus.SUCCEEDED, model.PaymentStatus.CANCELED):"],
+            [505, "        return {'status': 'ignored_terminal_state', 'event': event_type}"],
+            [507, "    payment.status = model.PaymentStatus.FAILED"],
+            [509, "    await run_in_threadpool(db.commit)"]
           ]
         }
       ],
       findings: [
         {
           sev: "CONCURRENCY",
-          title: "Zero double-booking under concurrent checkout spikes (100 VUs on 20 seats)",
-          hl: { "app/api/v1/bookings.py": [14, 15, 16, 17, 18, 19, 24, 25] },
-          what: "Combines a short-lived Redis distributed lock (`redis_client.lock`) with PostgreSQL `SELECT ... FOR UPDATE` row locking.",
-          problem: "Without row-level locking, two users clicking 'Book' at the exact same millisecond read `is_reserved=False` and double-sell the seat.",
-          fix: "Acquire Redis lock per seat -> lock row with `with_for_update()` -> deduct quota -> commit atomically."
+          title: "Zero oversold tickets via deterministic PostgreSQL row locks",
+          hl: { "app/routers/bookings.py": [127, 130, 150, 151, 158, 183] },
+          what: "Locks requested `InventoryItems` rows with `.order_by(id.asc()).with_for_update()` inside a single database transaction.",
+          problem: "Concurrent buyers reading the same seat row without deterministic row locking cause double-selling or lock-order deadlocks.",
+          fix: "Sort seat IDs ascending before `SELECT ... FOR UPDATE`, reject unavailable seats with `409`, and commit atomically."
         },
         {
           sev: "SECURITY",
-          title: "Brute-force account lockout & refresh token rotation",
-          hl: { "app/services/auth_service.py": [33, 34, 36, 39] },
-          what: "Tracks failed login thresholds with automatic cooldown locks and rotates JWT refresh tokens on every use.",
-          problem: "Static JWTs without lockout thresholds allow credential stuffing and token replay after logout.",
-          fix: "Enforce `MAX_LOGIN_ATTEMPTS` with `423 Locked` response and invalidate old refresh tokens on logout."
+          title: "Null-safe login, dummy hash timing defense & Argon2id concurrency cap",
+          hl: { "app/routers/auth/auth.py": [73, 74, 81, 84, 96, 105, 116] },
+          what: "Falls back to `DUMMY_PASSWORD_HASH` when `user` is `None`, caps concurrent Argon2 hashes at 10 via Redis Lua, and tracks failed attempts.",
+          problem: "Unbounded Argon2id hashing lets login floods starve event browsing CPUs; skipping hashing on missing emails leaks user existence.",
+          fix: "Return `429 Retry-After` above 10 active hashes, verify `not user or not is_valid_password`, and lock IP after 5 failures."
         },
         {
           sev: "RESILIENCY",
-          title: "Stripe webhook idempotency & automated refund recovery",
-          hl: { "app/services/webhook_service.py": [45, 46, 47, 49, 51] },
-          what: "Verifies HMAC-SHA256 signatures and processes transitions with deterministic idempotency keys (`booking_{id}_{attempt}`).",
-          problem: "Stripe webhooks retry on network blips. Without idempotency, duplicate events risk double-crediting bookings or orphaned charges.",
-          fix: "Construct event with secret -> enforce idempotent transitions -> preserve 10-minute hold window on failed charge for customer retry."
+          title: "HMAC-verified Stripe webhooks with idempotent auto-refunds",
+          hl: { "app/routers/payments.py": [333, 349, 387, 449, 454, 499, 507] },
+          what: "Verifies `stripe-signature` and extracts `payment_intent_id` before branching; auto-refunds expired/cancelled bookings using deterministic idempotency keys.",
+          problem: "Duplicate webhook retries or late payments after hold expiry can double-confirm orders or leave orphaned charges.",
+          fix: "Return `already_processed` on duplicates, refund with `auto_refund_{payment_intent_id}`, and keep pending holds on initial card failure."
         }
       ]
     },
     taskflow: {
-      cmd: "inspect --repo project-management-api",
+      cmd: "inspect --repo Project-Management-API --commit 456ef81",
       github: "https://github.com/abdulsamadchishti07/Project-Management-API",
       projectId: "project-management-api",
-      summary: "Multi-tenant FastAPI task & workspace management system built during my Software Engineering Internship at Moiz Tech Hub.",
+      summary: "Multi-tenant FastAPI backend. Verbatim excerpts from commit 456ef81 showing workspace RBAC, per-user token_version logout, and fail-open rate limiting.",
       files: [
         {
-          name: "app/dependencies/rbac.py",
-          tag: "tenant isolation",
+          name: "app/rbac.py",
+          tag: "workspace rbac",
+          url: "https://github.com/abdulsamadchishti07/Project-Management-API/blob/456ef813c4a7dc18d2d0646a7ce3f428806c1eec/app/rbac.py#L60-L107",
           lines: [
-            [8, "class RequireWorkspaceRole:"],
-            [9, "    def __init__(self, *allowed_roles: WorkspaceRole):"],
-            [10, "        self.allowed_roles = set(allowed_roles)"],
-            [11, ""],
-            [12, "    async def __call__(self, workspace_id: UUID, user: User = Depends(current_user), db = Depends(get_db)):"],
-            [13, "        member = await get_membership(db, workspace_id=workspace_id, user_id=user.id)"],
-            [14, "        if not member or member.role not in self.allowed_roles:"],
-            [15, "            raise HTTPException(403, 'Insufficient workspace permissions')"],
-            [16, "        return member"]
+            [60, "def __init__(self, required_role: Role):"],
+            [61, "    self.required_role = required_role"],
+            [63, "def __call__(self, workspace_id: int, current_user: Annotated[model.Users, Depends(oauth2.get_current_active_user)], db: Annotated[Session, Depends(get_db)]) -> model.WorkspaceMember:"],
+            [79, "    member = db.query(model.WorkspaceMember).filter("],
+            [80, "        model.WorkspaceMember.workspace_id == workspace_id,"],
+            [81, "        model.WorkspaceMember.user_id == current_user.id"],
+            [82, "    ).first()"],
+            [85, "    if workspace.owner_id == current_user.id:"],
+            [86, "        user_role = Role.OWNER"],
+            [93, "    elif member:"],
+            [94, "        user_role = member.role"],
+            [96, "    else:"],
+            [97, "        raise HTTPException(status_code=403, detail='You are not a member of this workspace')"],
+            [101, "    if not has_sufficient_role(user_role, self.required_role):"],
+            [102, "        raise HTTPException(status_code=403, detail='Insufficient permissions')"],
+            [107, "    return member"]
           ]
         },
         {
-          name: "app/middleware/rate_limit.py",
-          tag: "redis caching",
+          name: "app/oauth2.py",
+          tag: "token_version logout",
+          url: "https://github.com/abdulsamadchishti07/Project-Management-API/blob/456ef813c4a7dc18d2d0646a7ce3f428806c1eec/app/oauth2.py#L44-L61",
           lines: [
-            [21, "async def check_rate_limit(tenant_id: str, limit: int = 60, window: int = 60):"],
-            [22, "    key = f'rl:{tenant_id}:{int(time.time() // window)}'"],
-            [23, "    count = await redis.incr(key)"],
-            [24, "    if count == 1:"],
-            [25, "        await redis.expire(key, window)"],
-            [26, "    if count > limit:"],
-            [27, "        raise HTTPException(429, 'Tenant rate limit exceeded')"]
+            [45, "payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])"],
+            [46, "user_id_raw = payload.get('sub')"],
+            [50, "token_ver = payload.get('ver')"],
+            [54, "user = db.query(model.Users).filter(model.Users.id == user_id).first()"],
+            [55, "if user is None:"],
+            [56, "    raise credentials_exception"],
+            [58, "if token_ver is None or token_ver != user.token_version:"],
+            [59, "    raise credentials_exception"],
+            [61, "return user"]
+          ]
+        },
+        {
+          name: "app/redis_client.py",
+          tag: "fail-open rate limit",
+          url: "https://github.com/abdulsamadchishti07/Project-Management-API/blob/456ef813c4a7dc18d2d0646a7ce3f428806c1eec/app/redis_client.py#L72-L104",
+          lines: [
+            [72, "def __call__(self, request: Request):"],
+            [73, "    if not redis_client:"],
+            [75, "        return  # Fail-open policy if Redis is offline"],
+            [91, "    current_requests = redis_client.incr(key)"],
+            [92, "    if current_requests == 1:"],
+            [93, "        redis_client.expire(key, self.seconds)"],
+            [95, "    if current_requests > self.times:"],
+            [97, "        raise HTTPException(status_code=429, detail='Too many requests')"],
+            [103, "    except Exception as e:"],
+            [104, "        logger.warning(f'Rate limiting failed open due to Redis exception: {e}')"]
           ]
         }
       ],
       findings: [
         {
           sev: "ISOLATION",
-          title: "4-Tier Workspace RBAC (Owner · Admin · Member · Viewer)",
-          hl: { "app/dependencies/rbac.py": [8, 9, 12, 13, 14, 15] },
-          what: "Reusable FastAPI dependency (`RequireWorkspaceRole`) that verifies both tenant membership and granular role privileges.",
-          problem: "IDOR vulnerabilities happen when endpoints check `user.is_authenticated` without verifying workspace ownership.",
-          fix: "Scope every query and mutation through `workspace_id` + `RequireWorkspaceRole` before touching the ORM."
+          title: "4-tier workspace RBAC via RequireWorkspaceRole",
+          hl: { "app/rbac.py": [60, 79, 85, 97, 101, 102] },
+          what: "Checks soft-delete status, resolves workspace ownership or membership, and compares `ROLE_HIERARCHY` ranks (`VIEWER < MEMBER < ADMIN < OWNER`).",
+          problem: "IDOR leaks occur when endpoints authenticate a user without checking workspace membership and minimum role.",
+          fix: "Inject `Depends(RequireWorkspaceRole(Role.MEMBER))` so every workspace endpoint enforces role bounds before mutating data."
         },
         {
-          sev: "PERFORMANCE",
-          title: "Per-tenant Redis rate limiting & read-through caching",
-          hl: { "app/middleware/rate_limit.py": [21, 22, 23, 26, 27] },
-          what: "Uses atomic `redis.incr` windows to cap noisy tenants at 60 req/min while caching frequent board/task reads.",
-          problem: "A single noisy tenant running automated scripts can exhaust database connections for all other workspaces.",
-          fix: "Reject excess traffic at the Redis edge with `429 Too Many Requests` in <1ms."
-        }
-      ]
-    },
-    ecommerce: {
-      cmd: "inspect --repo django-ecommerce",
-      github: "https://github.com/abdulsamadchishti07/Ecommerce",
-      projectId: "ecommerce-backend",
-      summary: "Modular Django + PostgreSQL + Docker backend handling OTP verification, cart state, and atomic order processing.",
-      files: [
+          sev: "AUTH",
+          title: "Instant global logout via per-user token_version (no blacklist)",
+          hl: { "app/oauth2.py": [50, 54, 55, 58, 59] },
+          what: "Compares the JWT `ver` claim against `user.token_version` in PostgreSQL on authenticated requests; `/logout` increments `token_version`.",
+          problem: "Stateless JWTs cannot be revoked individually on logout without extra state.",
+          fix: "Bump `user.token_version` on logout to invalidate all issued tokens immediately without maintaining a Redis blacklist."
+        },
         {
-          name: "apps/orders/services.py",
-          tag: "atomic checkout",
-          lines: [
-            [14, "@transaction.atomic"],
-            [15, "def create_order_from_cart(user, cart_id: int) -> Order:"],
-            [16, "    cart_items = CartItem.objects.select_related('product').select_for_update().filter(cart_id=cart_id)"],
-            [17, "    order = Order.objects.create(user=user, status=Order.Status.PENDING)"],
-            [18, "    for item in cart_items:"],
-            [19, "        if item.product.stock < item.quantity:"],
-            [20, "            raise ValidationError(f'Insufficient stock for {item.product.name}')"],
-            [21, "        item.product.stock = F('stock') - item.quantity"],
-            [22, "        item.product.save(update_fields=['stock'])"],
-            [23, "    cart_items.delete()"],
-            [24, "    return order"]
-          ]
-        }
-      ],
-      findings: [
-        {
-          sev: "TRANSACTIONS",
-          title: "Atomic checkout with `select_for_update()` & `F()` expressions",
-          hl: { "apps/orders/services.py": [14, 16, 21, 22] },
-          what: "Wraps order creation and inventory deduction inside `@transaction.atomic` with `select_related` and `F('stock')`.",
-          problem: "Partial failures during checkout leave orphan orders or corrupt product stock counts.",
-          fix: "Lock cart products, deduct stock atomically in SQL via `F('stock') - item.quantity`, and roll back on any error."
+          sev: "RESILIENCY",
+          title: "Fail-open Redis rate limiting & pattern cache invalidation",
+          hl: { "app/redis_client.py": [73, 75, 91, 95, 97, 104] },
+          what: "Uses `redis_client.incr` + `expire` per IP/endpoint, failing open with a warning log if Redis is unreachable.",
+          problem: "Hard-failing on transient Redis outages takes down login and API endpoints for all users.",
+          fix: "Return `429` when Redis is healthy and over threshold; catch Redis exceptions and fail open so core API traffic survives."
         }
       ]
     }
@@ -583,7 +606,7 @@ function initCodeInspector() {
     if (modalBtn) modalBtn.setAttribute("data-project-id", cur.projectId);
 
     sc.innerHTML = cur.files.map((f) =>
-      `<div class="f">${esc(f.name)}<i>${esc(f.tag)}</i></div>` +
+      `<div class="f"><span>${esc(f.name)}</span><i>${esc(f.tag)}</i><a class="rv-src-link" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">View source ↗</a></div>` +
       f.lines.map((l) => `<div class="l" data-k="${esc(f.name)}:${l[0]}"><b>${l[0]}</b><span>${esc(l[1]) || " "}</span></div>`).join("")
     ).join("");
 
@@ -602,28 +625,16 @@ function initCodeInspector() {
   renderRepo("booking");
 }
 
-// 02 Code-Strip Bars (Every bar is filled with real Python backend code)
-function initCodeBars() {
-  const chart = $("#chart");
-  if (!chart) return;
-  const ms = [...chart.querySelectorAll(".m")];
-  ms.forEach((m, r) => {
-    m.querySelectorAll(".bar s").forEach((s, b) => {
-      s.textContent = (SRC + SRC).substr(((r * 3 + b) * 97) % SRC.length, 600);
-    });
-  });
-}
-
-// 03 Interactive Request-Flow Ladder
+// Interactive Request-Flow Ladder
 function initLadder() {
   const ladder = $(".ladder");
   if (!ladder) return;
 
   const EX = {
-    burst: [1, "429 Too Many Requests (blocked at Redis edge in 0.4ms)"],
+    burst: [1, "429 Too Many Requests (blocked at Redis edge)"],
     tenant: [2, "403 Forbidden (RequireWorkspaceRole blocks Viewer)"],
-    cache: [3, "200 OK (served from Redis read-through cache)"],
-    seat: [4, "SELECT ... FOR UPDATE + Redis Lock (0 oversold seats)"]
+    cache: [3, "200 OK (served from Redis cache-aside)"],
+    seat: [4, "SELECT ... FOR UPDATE (ORDER BY id ASC · 0 oversold)"]
   };
 
   const lis = [...ladder.children];
@@ -748,7 +759,6 @@ function boot() {
   initHeroField();
   initDecodeHeadings();
   initCodeInspector();
-  initCodeBars();
   initLadder();
   initSunCameo();
 

@@ -25,7 +25,7 @@ body {
   line-height: 1.6;
   font-size: 17px;
   font-weight: 400;
-  overflow-x: hidden;
+  overflow-x: clip;
   min-height: 100vh;
   position: relative;
 }
@@ -169,12 +169,6 @@ code, kbd, samp, pre {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
   .cur {
     animation: none;

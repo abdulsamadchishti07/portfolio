@@ -8,99 +8,60 @@ export const projectsData = [
     id: "event-booking-ticketing-api",
     title: "Event Booking & Ticketing API",
     category: "fastapi",
-    categoryLabel: "Production Ready ⚡",
-    tagline: "A high-concurrency ticketing engine where 100 simultaneous buyers racing for 20 seats yields exactly 20 sales and 0 oversold tickets (~1,500 req/s across 3 nodes).",
-    impactBanner: "0 Oversold Tickets (100 VUs / 20 Seats) • 3.0× Linear Scaling (~1,500 req/s) • 212 Tests Passing",
+    categoryLabel: "Flagship · High-Concurrency API",
+    tagline: "FastAPI ticketing backend where 100 simultaneous buyers racing for 20 seats yielded exactly 20 bookings and 0 oversold tickets in PostgreSQL.",
+    impactBanner: "0 Oversold (100 VUs / 20 Seats) • ~1,500 req/s Cached Reads (3× Cluster) • 213 CI Tests",
     impactBannerColor: "terracotta",
     githubUrl: "https://github.com/abdulsamadchishti07/Event-Booking-Ticketing-API",
-    description: "High-concurrency event booking and ticketing backend engineered to eliminate race conditions and double-selling under flash-drop spikes. Built with FastAPI, PostgreSQL 16, Redis 7, Docker, and Nginx. Benchmarked locally with k6: 100 simultaneous buyers racing for 20 seats produced exactly 20 wins, 80 sold out, and 0 overbooking errors (SUM(quantity) == 20 verified). Features 3.0× linear cluster scaling, Little's Law capacity modeling (10,000–15,000 concurrent browsing users), and Stripe webhook resiliency with HMAC verification and deterministic refund idempotency.",
+    benchmarkUrl: "https://github.com/abdulsamadchishti07/Event-Booking-Ticketing-API#measured-benchmark-results--performance-analysis",
+    liveDocsUrl: "https://booking.abdulsamadchishti.dev/docs",
+    description: "High-concurrency event booking and ticketing backend built with FastAPI, PostgreSQL 16, Redis 7, Docker, and Nginx. Checkout writes serialize with PostgreSQL row-level pessimistic locking (SELECT ... FOR UPDATE ordered by id ASC) and 10-minute reservation holds swept every 60s via Redis leader election. Benchmarked locally on a CPU-pinned 3-node Nginx cluster (12-core host): cached event discovery (GET /events?limit=20, 120s k6 arrival-rate ramp) sustained ~1,500 req/s (3.0× over 1 node at ~500 req/s, 4.6 ms median, 39.3 ms p95, 0% errors), while contended checkout writes (POST /bookings) sustained 62–122 req/s (797 ms p95, 0% errors) and passed the 100-buyer / 20-seat race with SUM(quantity) == 20 verified in PostgreSQL.",
     techStack: ["FastAPI", "PostgreSQL 16", "Redis 7", "Docker", "Nginx", "Stripe", "k6", "SQLAlchemy 2.0", "Alembic"],
     techIcons: ["fastapi.svg", "postgresql.svg", "redis.svg", "docker.svg", "database.svg", "server.svg"],
     metrics: [
-      { label: "0 Oversold", value: "100 VUs / 20 Seats" },
-      { label: "3.0× Scaling", value: "~1,500 req/s" },
-      { label: "212 Passing", value: "Pytest Suite" },
-      { label: "Idempotent", value: "Stripe Webhooks" }
+      { label: "Checkout Race", value: "0 Oversold (20/100)" },
+      { label: "Cached Reads", value: "~1,500 req/s (3×)" },
+      { label: "Checkout Writes", value: "62–122 req/s" },
+      { label: "CI Suite", value: "213 Tests Passing" }
     ],
-    architecture: `[ k6 Load Runner / 100 VUs ] ──▶ [ Nginx Reverse Proxy (Round-Robin) ]
-                                            │
-                    ┌───────────────────────┼───────────────────────┐
-                    ▼                       ▼                       ▼
-            [ web1 (FastAPI) ]      [ web2 (FastAPI) ]      [ web3 (FastAPI) ]
-                    │                       │                       │
-                    └───────────────────────┬───────────────────────┘
-                                            │
-                  ┌─────────────────────────┴─────────────────────────┐
-                  ▼                                                   ▼
-     [ Redis 7 Distributed Store ]                          [ PostgreSQL 16 (ACID) ]
-      - Distributed holds (10m TTL)                          - SELECT ... FOR UPDATE
-      - Read-through cached events                           - Deterministic lock order (id ASC)
-      - Brute-force lockout counters                         - Verified: SUM(quantity) == 20
-                  │                                                   │
-                  └─────────────────────────┬─────────────────────────┘
-                                            ▼
-                           [ Stripe Payment & Webhooks ]
-                            - HMAC-SHA256 signature verification
-                            - Idempotent settlement (450-600/s)
-                            - Auto-refund on failure with unique keys`,
+    architecture: `[ k6 Load Runner ] ──▶ [ Nginx Reverse Proxy (Least-Conn) ]
+                                  │
+          ┌───────────────────────┼───────────────────────┐
+          ▼                       ▼                       ▼
+  [ web1 (FastAPI) ]      [ web2 (FastAPI) ]      [ web3 (FastAPI) ]
+          │                       │                       │
+          └───────────────────────┬───────────────────────┘
+                                  │
+        ┌─────────────────────────┴─────────────────────────┐
+        ▼                                                   ▼
+[ Redis 7 Cache & Guards ]                         [ PostgreSQL 16 (ACID) ]
+ - Event cache-aside (5m TTL)                       - SELECT ... FOR UPDATE
+ - Sliding-window rate limits                       - Deterministic lock (id ASC)
+ - Argon2 concurrency cap (10)                      - 10m holds + sweeper task
+ - Sweeper leader election                          - Verified: SUM(quantity) == 20
+        │                                                   │
+        └─────────────────────────┬─────────────────────────┘
+                                  ▼
+                 [ Stripe Payment & Webhooks ]
+                  - HMAC-SHA256 signature verification
+                  - Idempotent settlement (450–600 req/s)
+                  - Auto-refund on expired/cancelled booking`,
     challenges: [
       {
         title: "Eliminating Double-Booking Under Concurrency",
-        desc: "Combined Redis 7 distributed temporary seat holds (10-minute TTL) with PostgreSQL 16 row-level pessimistic locking (SELECT FOR UPDATE ordered deterministically by ID to avoid deadlocks). Stress-tested with k6 at 100 concurrent virtual buyers racing for 20 seats: exactly 20 reservations won, 80 returned HTTP 409, and database audit verified zero oversold seats."
+        desc: "Used PostgreSQL 16 pessimistic row locking (SELECT ... FOR UPDATE ordered deterministically by id ASC to prevent circular deadlocks) paired with 10-minute reservation holds swept every 60s via Redis leader election. In a local k6 race (100 VUs on 20 seats), exactly 20 won (HTTP 201), 80 got HTTP 409, and DB checks confirmed SUM(quantity) == 20."
       },
       {
-        title: "3.0× Linear Scale & Little's Law Capacity",
-        desc: "Scaled from a single node (~500 req/s ceiling) to a 3-container cluster behind Nginx (~1,500–1,650 req/s ceiling, 4.6 ms median latency). Modeled via Little's Law (N = λ × W) to sustain 10,000–15,000 concurrent browsing users at realistic human think time (W = 10s)."
+        title: "Separating Read Scaling from Write Contention",
+        desc: "On a CPU-pinned local 3-node Nginx cluster, Redis cache-aside event discovery (GET /events?limit=20, 120s ramp) scaled 3.0× from ~500 req/s to ~1,500 req/s (4.6 ms median, 0% errors). Contended checkout writes (POST /bookings) serialize on PostgreSQL row locks at 62–122 req/s to guarantee zero overselling."
       },
       {
-        title: "Stripe Webhook Resiliency & Zero Double-Billing",
-        desc: "Engineered automated webhook settlement capable of 450–600 events/sec with cryptographic HMAC-SHA256 signature verification. Enforced deterministic idempotency keys (booking_{id}_{attempt}, auto_refund_{pi_id}) so failed charges or duplicate webhook deliveries never cause double-charges or seat leakage."
+        title: "Stripe Webhook Resiliency & Auto-Refunds",
+        desc: "Verified HMAC-SHA256 signatures before branching on event type, guarded against duplicate deliveries, and issued deterministic auto-refunds (idempotency_key=f'auto_refund_{payment_intent_id}') if payment succeeded after a hold expired or booking was cancelled."
       },
       {
-        title: "Anti-Lockout & Brute-Force Shielding",
-        desc: "Tracked login failures per {email}:{client_ip} pair using Redis 7 expire(..., nx=True) to prevent denial-of-service on legitimate users, backed by an Argon2id verification limiter (capped at 10 concurrent) to protect CPU resources."
-      }
-    ]
-  },
-  {
-    id: "ecommerce-backend",
-    title: "Ecommerce (Practice Project)",
-    category: "django",
-    categoryLabel: "Django Backend",
-    tagline: "Django E-Commerce (Practice Project): Clean backend architecture with authentication, product catalog, cart, and order processing.",
-    impactBanner: "Django E-Commerce Practice • OTP Auth & Docker Compose",
-    impactBannerColor: "sage",
-    githubUrl: "https://github.com/abdulsamadchishti07/Ecommerce",
-    description: "A Django E-Commerce practice project built to learn and implement core backend concepts: user authentication with OTP and Google sign-in, PostgreSQL database integration, modular app structure (apps, config, static, templates), Docker Compose setup, and shopping cart order processing workflows.",
-    techStack: ["Django", "Python", "PostgreSQL", "Docker", "Git"],
-    techIcons: ["django.svg", "python.svg", "postgresql.svg", "docker.svg", "git.svg"],
-    metrics: [
-      { label: "Framework", value: "Django" },
-      { label: "Container", value: "Docker Compose" },
-      { label: "Auth Flow", value: "OTP / Sign-in" },
-      { label: "Database", value: "PostgreSQL" }
-    ],
-    architecture: `Client Request
-      │
-      ▼
-[ Django Application Gateway ]
-      │
-      ├──▶ [ OTP & User Authentication Service ]
-      │
-      ├──▶ [ Product Catalog & Search Filtering ]
-      │
-      ▼
-[ PostgreSQL Database (Dockerized) ]
-   - Products, Categories & Avatars
-   - Cart, Checkout & Orders`,
-    challenges: [
-      {
-        title: "Modular App Separation",
-        desc: "Organized functionality into decoupled Django apps (apps, config, static, templates) with clean settings configurations."
-      },
-      {
-        title: "Docker & Environment Orchestration",
-        desc: "Configured Dockerfile and docker-compose.yml for consistent local development and database provisioning."
+        title: "Argon2id CPU Defense & Brute-Force Lockout",
+        desc: "Capped concurrent Argon2 hashes at 10 via an atomic Redis Lua counter (returning 429 Retry-After under login floods) and tracked failed attempts per email and client IP for 15-minute lockouts."
       }
     ]
   },
@@ -109,51 +70,52 @@ export const projectsData = [
     title: "TaskFlow API",
     category: "fastapi",
     categoryLabel: "FastAPI · Multi-Tenant",
-    tagline: "A multi-tenant project management backend, like a small Jira or Trello API, with workspace RBAC, audit logging, and instant token revocation.",
-    impactBanner: "Workspace RBAC (Owner/Admin/Member/Viewer) • Change Audit Log • Instant Token Revocation",
+    tagline: "Multi-tenant project management REST API with 4-tier workspace RBAC, per-user token_version global logout, and atomic audit logging.",
+    impactBanner: "4-Tier Workspace RBAC • Per-User token_version Logout • 27 CI Tests",
     impactBannerColor: "amber",
     githubUrl: "https://github.com/abdulsamadchishti07/Project-Management-API",
-    description: "A multi-tenant project management backend, like a small Jira or Trello API. Teams get workspaces with owner, admin, member, and viewer roles, private and public projects, tasks with filters, comments, and an audit log of every change. Logging out kills all of a user’s tokens instantly via Redis blocklisting.",
-    techStack: ["FastAPI", "PostgreSQL", "Redis", "Alembic", "Docker", "GitHub Actions", "Postman"],
+    evidenceUrl: "https://github.com/abdulsamadchishti07/Project-Management-API/blob/456ef813c4a7dc18d2d0646a7ce3f428806c1eec/tests/test_rbac.py",
+    description: "Multi-tenant project management backend (workspaces -> projects -> tasks -> comments) built with FastAPI, PostgreSQL 16, Redis 7, and Alembic. Enforces a 4-level workspace role hierarchy (owner, admin, member, viewer) plus public/private project access via reusable FastAPI dependencies. Supports email OTP verification, Argon2 hashing, instant global logout by incrementing per-user token_version (no token blacklist needed), soft-deletes, atomic audit logs committed in the same DB transaction, Redis pattern-based cache invalidation, and fail-open rate limiting.",
+    techStack: ["FastAPI", "PostgreSQL 16", "Redis 7", "Alembic", "Docker", "GitHub Actions", "Postman"],
     techIcons: ["fastapi.svg", "postgresql.svg", "redis.svg", "database.svg", "docker.svg", "git.svg", "postman.svg"],
     metrics: [
-      { label: "Roles", value: "4-Tier RBAC" },
-      { label: "Audit Log", value: "Every Change" },
-      { label: "Logout", value: "Instant Token Kill" },
-      { label: "CI Testing", value: "Postman + Pytest" }
+      { label: "Workspace RBAC", value: "4 Role Tiers" },
+      { label: "Global Logout", value: "token_version" },
+      { label: "Schema History", value: "9 Migrations" },
+      { label: "CI & Suites", value: "27 Tests + Postman" }
     ],
     architecture: `Client Request (Workspace Member)
       │
       ▼
 [ FastAPI Async Gateway ]
       │
-      ├──▶ [ Token Validation & Redis Blacklist Guard ] (Instant kill on logout)
+      ├──▶ [ JWT + User.token_version Check ] (Bumped on /logout, no blacklist)
       │
-      ├──▶ [ Workspace-Scoped RBAC: Owner / Admin / Member / Viewer ]
+      ├──▶ [ RequireWorkspaceRole: Owner / Admin / Member / Viewer ]
       │
-      ├──▶ [ Rate Limiting & Redis Read Cache ]
+      ├──▶ [ Fail-Open Redis Rate Limiter & Project Cache ]
       │
       ▼
-[ PostgreSQL Database (Dockerized) ]
+[ PostgreSQL 16 (9 Alembic Migrations) ]
    - Workspaces & Scoped Memberships
-   - Private / Public Projects & Tasks with Filters
-   - Comments & Audit Event Log of Every Change`,
+   - Public / Private Projects, Tasks & Comments
+   - Soft-Deletes & Atomic Same-Transaction Audit Logs`,
     challenges: [
       {
-        title: "Workspace-Scoped RBAC & Resource Isolation",
-        desc: "Enforced strict multi-tenant boundaries where project and task access is governed by contextual workspace memberships (owner, admin, member, viewer)."
+        title: "Workspace-Scoped RBAC & Dual Authorization",
+        desc: "Enforced 4-tier workspace boundaries (owner, admin, member, viewer) and public/private project permissions through reusable FastAPI dependencies (RequireWorkspaceRole) verified by tests/test_rbac.py."
       },
       {
-        title: "Instant Token Revocation on Logout",
-        desc: "Implemented a Redis-backed token blacklist with TTL matching JWT expiration, ensuring logging out immediately kills all active access and refresh tokens."
+        title: "Instant Global Logout via token_version",
+        desc: "Stored an integer token_version on each user record and embedded it as the JWT ver claim. Calling /logout increments user.token_version in PostgreSQL, invalidating all active tokens immediately without maintaining a Redis token blacklist."
       },
       {
-        title: "Complete Audit Logging & Change Tracking",
-        desc: "Engineered an audit trail logging every mutation across projects, tasks, and comments with actor attribution and timestamps."
+        title: "Same-Transaction Audit Logging & Soft Deletes",
+        desc: "Staged immutable AuditLog entries inside the active SQLAlchemy session (app/audit.py) so audit history commits or rolls back atomically with workspace, project, and task mutations."
       },
       {
-        title: "CI/CD & Comprehensive Postman Test Suite",
-        desc: "Built complete Postman collection suites and automated Pytest workflows integrated with GitHub Actions and Docker Compose."
+        title: "Fail-Open Redis Rate Limiting & CI Verification",
+        desc: "Implemented scan_iter cache invalidation and fail-open rate limiting on login/OTP endpoints, paired with Docker Compose health/readiness probes (/health, /ready), Postman collections, and 27 automated tests in GitHub Actions."
       }
     ]
   }

@@ -30,8 +30,8 @@
   top: 96px;
   align-self: start;
   font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.18em;
+  font-size: 12.5px;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
@@ -91,6 +91,12 @@
   }
 }
 
+@media (max-width: 420px) {
+  .wrap, .container {
+    padding-inline: 14px;
+  }
+}
+
 /* Floating Pill Navigation + Detached Sun Button */
 .nav-dock-container {
   position: fixed;
@@ -116,6 +122,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  max-width: 100%;
 }
 
 .nav-dock {

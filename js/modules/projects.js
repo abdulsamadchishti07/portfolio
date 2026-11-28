@@ -1,12 +1,11 @@
 /**
  * Projects Module
- * Filtering and native <dialog> architecture deep-dive case study modal
+ * Native <dialog> architecture deep-dive case study modal
  */
 
-import { projectsData } from '../data/projectsData.js';
+import { projectsData } from '../data/projectsData.js?v=6.1';
 
 export function initProjects() {
-  const filterBtns = document.querySelectorAll('.filter-btn');
   const modal = document.getElementById('case-study-modal');
   const modalWrapper = document.getElementById('modal-wrapper');
   const modalCloseBtn = document.getElementById('modal-close-btn');
@@ -25,24 +24,42 @@ export function initProjects() {
 
   attachCardListeners();
 
-  // Filter Buttons
-  filterBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      filterBtns.forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      const category = btn.getAttribute('data-filter');
-      filterProjects(category);
-    });
-  });
+  let supportsDisplayTransition;
+  function canTransitionDisplay() {
+    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+    if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+      return false;
+    }
+    const probe = document.createElement('div');
+    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+    document.body.appendChild(probe);
+    getComputedStyle(probe).display;
+    probe.style.display = 'none';
+    supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+    probe.remove();
+    return supportsDisplayTransition;
+  }
 
-  function filterProjects(category) {
-    if (!grid) return;
-    const cards = grid.querySelectorAll('.project-card');
-    cards.forEach((card) => {
-      const cardCategory = card.getAttribute('data-category');
-      const matches = category === 'all' || cardCategory === category;
-      card.style.display = matches ? '' : 'none';
-    });
+  function supportsTopLayerExit() {
+    return Boolean(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay());
+  }
+
+  async function closeTopLayer(element) {
+    if (!element || !element.open) return;
+    if (!supportsTopLayerExit()) {
+      if (element.hasAttribute('data-closing')) return;
+      element.setAttribute('data-closing', '');
+      const animations = element.getAnimations ? element.getAnimations({ subtree: true }) : [];
+      if (animations.length > 0) {
+        await Promise.race([
+          Promise.allSettled(animations.map((a) => a.finished)),
+          new Promise((r) => setTimeout(r, 600))
+        ]);
+      }
+      if (!element.hasAttribute('data-closing')) return;
+      element.removeAttribute('data-closing');
+    }
+    element.close();
   }
 
   // Modal Setup
@@ -57,13 +74,19 @@ export function initProjects() {
         e.clientX <= rect.left + rect.width
       );
       if (!isInDialog) {
-        modal.close();
+        closeTopLayer(modal);
       }
+    });
+
+    // Route Esc cancel through animated exit helper
+    modal.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      closeTopLayer(modal);
     });
 
     if (modalCloseBtn) {
       modalCloseBtn.addEventListener('click', () => {
-        modal.close();
+        closeTopLayer(modal);
       });
     }
   }
@@ -167,15 +190,20 @@ export function initProjects() {
         </div>
 
         <!-- Actions Footer -->
-        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-top: 1.5rem; border-top: 1px solid var(--border-subtle); margin-top: 0.5rem;">
-          <a href="${project.githubUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="gap: 10px;">
-            <div class="icon-slot icon-sm" style="background: rgba(255, 255, 255, 0.2); border: none;">
-              <img src="assets/icons/github.svg" alt="GitHub icon" onerror="this.parentElement.textContent='GH';">
-            </div>
-            <span>View Repository on GitHub ↗</span>
-          </a>
+        <div class="modal-actions-footer">
+          <div class="modal-actions-links">
+            <a href="${project.githubUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="gap: 10px;">
+              <div class="icon-slot icon-sm" style="background: rgba(255, 255, 255, 0.2); border: none;">
+                <img src="assets/icons/github.svg" alt="GitHub icon" onerror="this.parentElement.textContent='GH';">
+              </div>
+              <span>View Repository on GitHub ↗</span>
+            </a>
+            ${project.benchmarkUrl ? `<a href="${project.benchmarkUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">View Benchmark Evidence ↗</a>` : ''}
+            ${project.liveDocsUrl ? `<a href="${project.liveDocsUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Live Swagger Docs ↗</a>` : ''}
+            ${project.evidenceUrl ? `<a href="${project.evidenceUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">View RBAC Tests ↗</a>` : ''}
+          </div>
 
-          <button id="modal-footer-close-btn" class="btn btn-secondary" style="padding: 10px 20px;">
+          <button id="modal-footer-close-btn" type="button" class="btn btn-secondary" style="padding: 10px 20px;">
             <span>Close Case Study</span>
           </button>
         </div>
@@ -185,11 +213,12 @@ export function initProjects() {
       const footerCloseBtn = modalBody.querySelector('#modal-footer-close-btn');
       if (footerCloseBtn) {
         footerCloseBtn.addEventListener('click', () => {
-          modal.close();
+          closeTopLayer(modal);
         });
       }
     }
 
+    modal.removeAttribute('data-closing');
     modal.showModal();
   }
 }

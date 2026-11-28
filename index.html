@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Abdul Samad Chishti · Backend Developer | Distributed Systems</title>
-  <meta name="description" content="Portfolio of Abdul Samad Chishti — Backend Developer specializing in high-concurrency APIs, distributed Redis locking, PostgreSQL ACID transactions, and scalable systems with Python and FastAPI.">
+  <title>Abdul Samad Chishti · Junior Python Backend Developer</title>
+  <meta name="description" content="Portfolio of Abdul Samad Chishti — Junior Python Backend Developer specializing in FastAPI, Django, PostgreSQL ACID transactions, Redis, and multi-tenant APIs.">
   <meta name="keywords" content="Abdul Samad Chishti, Samad Chishti, Backend Developer, Distributed Systems, Python Developer, FastAPI, PostgreSQL, Redis, Concurrency Control, Software Engineer, Portfolio">
   <meta name="author" content="Abdul Samad Chishti">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
@@ -49,10 +49,10 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/tokens.css?v=5.0">
-  <link rel="stylesheet" href="css/base.css?v=5.0">
-  <link rel="stylesheet" href="css/layout.css?v=5.0">
-  <link rel="stylesheet" href="css/components.css?v=5.2">
+  <link rel="stylesheet" href="css/tokens.css?v=6.0">
+  <link rel="stylesheet" href="css/base.css?v=6.2">
+  <link rel="stylesheet" href="css/layout.css?v=6.0">
+  <link rel="stylesheet" href="css/components.css?v=6.2">
 
   <!-- Structured Data (JSON-LD) for Search Engines -->
   <script type="application/ld+json">
@@ -125,6 +125,7 @@
   <script defer src="/_vercel/speed-insights/script.js"></script>
 </head>
 <body>
+  <div class="scroll-progress" aria-hidden="true"></div>
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <!-- Floating Pill Navigation + Detached Sun Button -->
@@ -136,16 +137,16 @@
         </a>
 
         <div class="nav-links">
-          <a href="#architecture" class="nav-link">Code &amp; Arch</a>
           <a href="#work" class="nav-link">Projects</a>
-          <a href="#skills" class="nav-link">Stack</a>
           <a href="#experience" class="nav-link">Experience</a>
+          <a href="#architecture" class="nav-link">Code &amp; Arch</a>
+          <a href="#skills" class="nav-link">Stack</a>
           <a href="#contact" class="nav-link">Contact</a>
           <a href="Abdul%20Samad%20Resume.pdf" download="Abdul Samad Resume.pdf" class="nav-link holo-link">Resume</a>
           <a href="https://github.com/abdulsamadchishti07" target="_blank" rel="noopener noreferrer" class="nav-link gh-pill">GitHub</a>
         </div>
 
-        <button id="mobile-menu-btn" class="btn-mobile-menu" aria-label="Open navigation menu" aria-expanded="false" title="Open Navigation Menu">
+        <button id="mobile-menu-btn" class="btn-mobile-menu" type="button" aria-label="Open navigation menu" aria-expanded="false" title="Open Navigation Menu">
           <span>☰</span>
         </button>
       </nav>
@@ -163,25 +164,25 @@
   <!-- Mobile Dropdown Navigation (Hidden natively by default) -->
   <div id="mobile-nav-backdrop" class="mobile-nav-backdrop" aria-hidden="true" hidden></div>
   <div id="mobile-nav-dropdown" class="mobile-nav-dropdown" aria-hidden="true" role="dialog" aria-label="Mobile Navigation Menu" hidden>
-    <nav class="mobile-nav-links">
+    <nav class="mobile-nav-links" aria-label="Mobile Navigation">
       <a href="#about" class="mobile-nav-link">
         <span>Top</span>
         <span class="mobile-nav-hint">↑</span>
       </a>
-      <a href="#architecture" class="mobile-nav-link">
-        <span>01 · Code &amp; Architecture</span>
-        <span class="mobile-nav-hint">↗</span>
-      </a>
       <a href="#work" class="mobile-nav-link">
-        <span>02 · Projects</span>
-        <span class="mobile-nav-hint">↗</span>
-      </a>
-      <a href="#skills" class="mobile-nav-link">
-        <span>03 · Stack &amp; Ladder</span>
+        <span>01 · Projects</span>
         <span class="mobile-nav-hint">↗</span>
       </a>
       <a href="#experience" class="mobile-nav-link">
-        <span>04 · Experience</span>
+        <span>02 · Experience</span>
+        <span class="mobile-nav-hint">↗</span>
+      </a>
+      <a href="#architecture" class="mobile-nav-link">
+        <span>03 · Code &amp; Architecture</span>
+        <span class="mobile-nav-hint">↗</span>
+      </a>
+      <a href="#skills" class="mobile-nav-link">
+        <span>04 · Stack &amp; Ladder</span>
         <span class="mobile-nav-hint">↗</span>
       </a>
       <a href="#contact" class="mobile-nav-link">
@@ -204,9 +205,9 @@
 
       <div class="intro">
         <div class="kicker">
-          <span class="kicker-item"><span class="status-dot"></span> ABDUL SAMAD CHISHTI</span>
+          <span class="kicker-item"><span class="status-dot"></span> Junior Python Backend Developer · Open to roles</span>
           <span class="kicker-sep">·</span>
-          <span class="kicker-item holo">PYTHON / FASTAPI / DJANGO</span>
+          <span class="kicker-item holo">Bahawalpur, PK · Remote / Relocation</span>
           <span class="kicker-sep">·</span>
           <button id="pipeline-toggle-btn" class="pipeline-pill" type="button" aria-label="Switch active architecture pipeline" title="Click to switch live architecture pipeline">
             <span id="pipeline-label">Pipeline: Concurrency Lock</span>
@@ -224,13 +225,18 @@
         </h1>
 
         <p class="hero-sub">
-          I'm <strong>Abdul Samad Chishti</strong> — a Backend Engineer building race-condition-free booking engines, multi-tenant REST APIs, Redis distributed locks, and relational PostgreSQL schemas that hold under real load.
+          I'm <strong>Abdul Samad Chishti</strong> — a Junior Python Backend Developer building FastAPI &amp; Django APIs with PostgreSQL row locks, Redis caching, and multi-tenant RBAC.
         </p>
 
+        <div class="hero-proof">
+          <span><strong>Flagship result:</strong> 0 oversold in 100-buyer race · ~1,500 req/s cached reads (local 3-node k6) · 240 CI tests</span>
+          <a href="https://github.com/abdulsamadchishti07/Event-Booking-Ticketing-API#measured-benchmark-results--performance-analysis" target="_blank" rel="noopener noreferrer" class="proof-link">View benchmark evidence ↗</a>
+        </div>
+
         <div class="cta">
-          <a class="pill" href="#architecture">Inspect my code ↓</a>
-          <a class="textlink" href="#work">Case studies ↓</a>
+          <a class="pill" href="#work">View featured projects ↓</a>
           <a class="textlink" href="Abdul%20Samad%20Resume.pdf" download="Abdul Samad Resume.pdf">Download <span class="holo">resume.pdf</span> ↗</a>
+          <a class="textlink" href="#architecture">Inspect real code ↓</a>
         </div>
       </div>
 
@@ -369,25 +375,212 @@
       </button>
     </section>
 
-    <!-- 01 Interactive Code & Architecture Walkthrough -->
+    <!-- 01 Featured Projects & Verifiable Engineering Evidence -->
+    <section id="work" class="sec" aria-labelledby="work-heading">
+      <div class="wrap">
+        <div class="in">
+          <div class="sh"><span class="no holo">01</span>Projects</div>
+          <div>
+            <h2 id="work-heading" class="decode">Featured backend projects.<br><em>Built for real constraints.</em></h2>
+            <p class="lead">
+              Every claim below maps directly to automated tests, k6 load-test scripts, or committed FastAPI source code on GitHub.
+            </p>
+
+            <!-- Verifiable Evidence Cards (replaces arbitrary percentage bars) -->
+            <div class="evidence-grid" aria-label="Verified engineering evidence">
+              <div class="evidence-card">
+                <span class="evidence-kicker">Concurrency Test</span>
+                <strong class="evidence-value holo">0 oversold</strong>
+                <p class="evidence-desc">100 simultaneous buyers on 20 seats (<code>POST /bookings</code>). 20 HTTP 201, 80 HTTP 409, <code>SUM(quantity) == 20</code> in PostgreSQL.</p>
+                <a href="https://github.com/abdulsamadchishti07/Event-Booking-Ticketing-API#3-the-write-path-flash-drop-race-test-100-buyers-on-20-seats" target="_blank" rel="noopener noreferrer" class="evidence-link">View benchmark evidence ↗</a>
+              </div>
+              <div class="evidence-card">
+                <span class="evidence-kicker">Tenant Isolation</span>
+                <strong class="evidence-value holo">4 workspace roles</strong>
+                <p class="evidence-desc">Owner / Admin / Member / Viewer RBAC enforced per workspace, with per-user <code>token_version</code> logout and atomic audit logs.</p>
+                <a href="https://github.com/abdulsamadchishti07/Project-Management-API/blob/456ef813c4a7dc18d2d0646a7ce3f428806c1eec/tests/test_rbac.py" target="_blank" rel="noopener noreferrer" class="evidence-link">View RBAC tests ↗</a>
+              </div>
+              <div class="evidence-card">
+                <span class="evidence-kicker">Automated Tests</span>
+                <strong class="evidence-value holo">240 CI tests</strong>
+                <p class="evidence-desc">213 tests on Event Booking + 27 tests on TaskFlow running in GitHub Actions against PostgreSQL 16 and Redis 7.</p>
+                <a href="https://github.com/abdulsamadchishti07/Event-Booking-Ticketing-API/blob/20aa1690197f22a549a3c9a803649a9b043ac2ad/.github/workflows/ci.yml" target="_blank" rel="noopener noreferrer" class="evidence-link">View CI workflow ↗</a>
+              </div>
+            </div>
+
+            <!-- Projects Grid -->
+            <div id="projects-grid" class="projects-grid">
+              <!-- Project 1: Event Booking & Ticketing API -->
+              <article class="project-card" data-category="fastapi">
+                <div class="project-card-top">
+                  <div class="project-card-header">
+                    <span class="project-category-badge">Flagship · High-Concurrency API</span>
+                  </div>
+                  <h3 class="project-title">Event Booking &amp; Ticketing API</h3>
+                  <p class="project-desc">FastAPI + PostgreSQL 16 + Redis 7 ticketing backend built to prevent overselling under flash drops. Cached browsing (<code>GET /events?limit=20</code>) sustained ~1,500 req/s across a local 3-node Nginx cluster (12-core CPU-pinned host, 120s k6 ramp, 4.6 ms median, 0% errors); contended checkout writes (<code>POST /bookings</code>) serialize on PostgreSQL row locks at 62–122 req/s with 0 oversold in a 100-buyer / 20-seat race.</p>
+                </div>
+
+                <div class="project-impact-box">
+                  <span class="project-impact-text">⚡ 0 Oversold (100 VUs / 20 Seats) · ~1,500 req/s Cached Reads · 62–122 req/s Checkout · 213 CI Tests</span>
+                </div>
+
+                <div class="project-tech-tags">
+                  <span class="tech-tag">FastAPI</span>
+                  <span class="tech-tag">PostgreSQL 16</span>
+                  <span class="tech-tag">Redis 7</span>
+                  <span class="tech-tag">Docker</span>
+                  <span class="tech-tag">Nginx</span>
+                  <span class="tech-tag">Stripe</span>
+                  <span class="tech-tag">k6</span>
+                </div>
+
+                <div class="project-card-footer">
+                  <button class="btn-project-cta" type="button" data-project-id="event-booking-ticketing-api" aria-label="Explore architecture of Event Booking &amp; Ticketing API">
+                    <span>Architecture &amp; Details ↗</span>
+                  </button>
+
+                  <div class="project-footer-links">
+                    <a href="https://github.com/abdulsamadchishti07/Event-Booking-Ticketing-API#measured-benchmark-results--performance-analysis" target="_blank" rel="noopener noreferrer" class="btn-project-github">
+                      <span>View benchmark evidence ↗</span>
+                    </a>
+                    <a href="https://booking.abdulsamadchishti.dev/docs" target="_blank" rel="noopener noreferrer" class="btn-project-github">
+                      <span>Live Docs ↗</span>
+                    </a>
+                    <a href="https://github.com/abdulsamadchishti07/Event-Booking-Ticketing-API" target="_blank" rel="noopener noreferrer" class="btn-project-github" aria-label="View Event Booking &amp; Ticketing API on GitHub">
+                      <span>GitHub ↗</span>
+                    </a>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Project 2: TaskFlow API -->
+              <article class="project-card" data-category="fastapi">
+                <div class="project-card-top">
+                  <div class="project-card-header">
+                    <span class="project-category-badge">FastAPI · Multi-Tenant SaaS</span>
+                  </div>
+                  <h3 class="project-title">TaskFlow API</h3>
+                  <p class="project-desc">Multi-tenant project management REST API (workspaces → projects → tasks → comments) with 4-tier workspace RBAC (owner, admin, member, viewer), public/private project permissions, atomic same-transaction audit logs, and instant global logout via per-user <code>token_version</code> (no token blacklist needed).</p>
+                </div>
+
+                <div class="project-impact-box amber">
+                  <span class="project-impact-text">⚡ 4-Tier RBAC · Per-User token_version Logout · 9 Alembic Migrations · 27 CI Tests</span>
+                </div>
+
+                <div class="project-tech-tags">
+                  <span class="tech-tag">FastAPI</span>
+                  <span class="tech-tag">PostgreSQL 16</span>
+                  <span class="tech-tag">Redis 7</span>
+                  <span class="tech-tag">Alembic</span>
+                  <span class="tech-tag">Docker</span>
+                  <span class="tech-tag">GitHub Actions</span>
+                  <span class="tech-tag">Postman</span>
+                </div>
+
+                <div class="project-card-footer">
+                  <button class="btn-project-cta" type="button" data-project-id="project-management-api" aria-label="Explore architecture diagram of TaskFlow API">
+                    <span>Architecture Diagram ↗</span>
+                  </button>
+
+                  <div class="project-footer-links">
+                    <a href="https://github.com/abdulsamadchishti07/Project-Management-API" target="_blank" rel="noopener noreferrer" class="btn-project-github" aria-label="View TaskFlow API on GitHub">
+                      <span>GitHub ↗</span>
+                    </a>
+                    <a href="https://github.com/abdulsamadchishti07/Project-Management-API#api-testing-with-postman" target="_blank" rel="noopener noreferrer" class="btn-project-github" aria-label="View TaskFlow API Postman collection on GitHub">
+                      <span>Postman ↗</span>
+                    </a>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 Experience -->
+    <section id="experience" class="sec" aria-labelledby="experience-heading">
+      <div class="wrap">
+        <div class="in">
+          <div class="sh"><span class="no holo">02</span>Experience</div>
+          <div>
+            <h2 id="experience-heading" class="decode">Shipped in teams.<br><em>Tested in production workflows.</em></h2>
+            <p class="lead">
+              Hands-on software engineering internships and backend training across FastAPI, Django, relational databases, and agile team delivery.
+            </p>
+
+            <div class="timeline-list">
+              <!-- Moiz Tech Hub -->
+              <div class="timeline-card">
+                <span class="timeline-period">Jul 2026 — Aug 2026 · Remote</span>
+                <h3 class="timeline-role">Software Development Intern — Moiz Tech Hub</h3>
+                <p class="experience-meta">FastAPI · PostgreSQL · Redis · Multi-Tenant Architecture</p>
+                <p class="timeline-summary">
+                  Engineered TaskFlow API, a multi-tenant project management REST API with FastAPI — implemented JWT authentication with per-user <code>token_version</code> revocation, workspace-scoped RBAC (owner/admin/member/viewer), Redis caching and fail-open rate limiting, soft deletes, atomic audit logs, and Pytest verification.
+                </p>
+                <div class="timeline-tags">
+                  <span class="tech-tag">FastAPI</span>
+                  <span class="tech-tag">PostgreSQL</span>
+                  <span class="tech-tag">Redis</span>
+                  <span class="tech-tag">JWT RBAC</span>
+                  <span class="tech-tag">Alembic</span>
+                </div>
+              </div>
+
+              <!-- Enigmatix -->
+              <div class="timeline-card">
+                <span class="timeline-period">Aug 2025 — Dec 2025 · Bahawalpur</span>
+                <h3 class="timeline-role">Backend Trainee — Enigmatix</h3>
+                <p class="experience-meta">Django · Python · Relational Schema Design · REST APIs</p>
+                <p class="timeline-summary">
+                  Trained in backend web engineering using Django and Python. Built and tested RESTful APIs, designed normalized relational database schemas, handled HTTP request/response lifecycles, and collaborated using Git workflows on production-style codebases.
+                </p>
+                <div class="timeline-tags">
+                  <span class="tech-tag">Django</span>
+                  <span class="tech-tag">Python</span>
+                  <span class="tech-tag">MySQL / PostgreSQL</span>
+                  <span class="tech-tag">REST APIs</span>
+                </div>
+              </div>
+
+              <!-- WebXMeta -->
+              <div class="timeline-card">
+                <span class="timeline-period">Mar 2025 — Jul 2025 · Bahawalpur</span>
+                <h3 class="timeline-role">Associate — WebXMeta</h3>
+                <p class="experience-meta">Client Scoping · Technical Communication · Agency Workflows</p>
+                <p class="timeline-summary">
+                  Collaborated across technical scoping, client communication, lead qualification, and cross-functional delivery workflows in a fast-paced IT agency environment.
+                </p>
+                <div class="timeline-tags">
+                  <span class="tech-tag">Technical Scoping</span>
+                  <span class="tech-tag">Client Communication</span>
+                  <span class="tech-tag">Cross-Functional Workflows</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 Interactive Code & Architecture Walkthrough -->
     <section id="architecture" class="sec" aria-labelledby="arch-heading">
       <div class="wrap">
         <div class="in">
-          <div class="sh"><span class="no holo">01</span>Architecture</div>
+          <div class="sh"><span class="no holo">03</span>Code &amp; Arch</div>
           <div>
             <h2 id="arch-heading" class="decode">Don't just read claims.<br><em>Trace the real code.</em></h2>
             <p class="lead">
-              Every project below solves concrete backend problems: concurrent seat double-booking, cross-tenant data leaks, brute-force auth lockouts, and N+1 query bottlenecks. Pick a system and click any engineering decision to light up the exact lines of Python code:
+              Every snippet below is pulled verbatim from committed files in my repositories and linked directly to its GitHub commit. Pick a system and click any engineering decision to inspect the lines:
             </p>
 
             <div class="switch rvt" role="tablist" aria-label="Select Repository to Inspect">
-              <button role="tab" aria-selected="true" data-k="booking">Event Booking &amp; Ticketing API</button>
-              <button role="tab" aria-selected="false" data-k="taskflow">TaskFlow Multi-Tenant API</button>
-              <button role="tab" aria-selected="false" data-k="ecommerce">Django E-Commerce Core</button>
+              <button role="tab" type="button" aria-selected="true" data-k="booking">Event Booking &amp; Ticketing API</button>
+              <button role="tab" type="button" aria-selected="false" data-k="taskflow">TaskFlow Multi-Tenant API</button>
             </div>
 
             <div class="rv" id="rv">
-              <div class="rv-code" aria-hidden="true">
+              <div class="rv-code">
                 <div class="sc"></div>
               </div>
               <div class="rv-out">
@@ -410,165 +603,11 @@
       </div>
     </section>
 
-    <!-- 02 Projects & Code-Strip Metrics -->
-    <section id="work" class="sec" aria-labelledby="work-heading">
-      <div class="wrap">
-        <div class="in">
-          <div class="sh"><span class="no holo">02</span>Projects</div>
-          <div>
-            <h2 id="work-heading" class="decode">Three production-grade patterns.<br><em>Zero toy CRUD.</em></h2>
-            <p class="lead">
-              Every bar below is drawn from real source code in my repositories — measuring architectural guarantees across concurrency, access control, and containerization.
-            </p>
-
-            <!-- Code-Strip Bars (Ponytail Benchmark style) -->
-            <div class="chart" id="chart">
-              <div class="m" data-v="100">
-                <div class="ml"><b class="holo">0 oversold</b><span>100 simultaneous buyers on 20 seats · 212 pytest passing</span></div>
-                <div>
-                  <div class="bar" style="--w:100%"><s></s><em>100%</em></div>
-                </div>
-              </div>
-              <div class="m" data-v="96">
-                <div class="ml"><b class="holo">4-tier</b><span>workspace RBAC · Owner / Admin / Member / Viewer</span></div>
-                <div>
-                  <div class="bar" style="--w:96%"><s></s><em>96%</em></div>
-                </div>
-              </div>
-              <div class="m" data-v="92">
-                <div class="ml"><b class="holo">100%</b><span>schema safety · Alembic + Django ORM + Docker</span></div>
-                <div>
-                  <div class="bar" style="--w:92%"><s></s><em>92%</em></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Category Filters -->
-            <div class="project-filters" role="group" aria-label="Filter projects by category">
-              <button class="filter-btn active" data-filter="all">All Systems (3)</button>
-              <button class="filter-btn" data-filter="fastapi">FastAPI (2)</button>
-              <button class="filter-btn" data-filter="django">Django (1)</button>
-            </div>
-
-            <!-- Projects Grid -->
-            <div id="projects-grid" class="projects-grid">
-              <!-- Project 1: Event Booking & Ticketing API -->
-              <article class="project-card" data-category="fastapi">
-                <div class="project-card-top">
-                  <div class="project-card-header">
-                    <span class="project-category-badge">Flagship · High-Concurrency API</span>
-                  </div>
-                  <h3 class="project-title">Event Booking &amp; Ticketing API</h3>
-                  <p class="project-desc">High-concurrency event reservation backend engineered to eliminate race conditions under flash-drop traffic. Benchmarked with 100 simultaneous buyers for 20 seats (exact 20 sales, 0 oversold), 3.0× linear cluster scaling to ~1,500 req/s, and Stripe webhook idempotency.</p>
-                </div>
-
-                <div class="project-impact-box">
-                  <span class="project-impact-text">⚡ 0 Oversold (100 VUs) · 3.0× Scaling (~1.5k req/s) · 212 Tests Passing</span>
-                </div>
-
-                <div class="project-tech-tags">
-                  <span class="tech-tag">FastAPI</span>
-                  <span class="tech-tag">PostgreSQL 16</span>
-                  <span class="tech-tag">Redis 7</span>
-                  <span class="tech-tag">Docker</span>
-                  <span class="tech-tag">Nginx</span>
-                  <span class="tech-tag">Stripe</span>
-                  <span class="tech-tag">k6</span>
-                </div>
-
-                <div class="project-card-footer">
-                  <button class="btn-project-cta" data-project-id="event-booking-ticketing-api" aria-label="Explore architecture of Event Booking &amp; Ticketing API">
-                    <span>Architecture &amp; Details ↗</span>
-                  </button>
-
-                  <a href="https://github.com/abdulsamadchishti07/Event-Booking-Ticketing-API" target="_blank" rel="noopener noreferrer" class="btn-project-github" aria-label="View Event Booking &amp; Ticketing API on GitHub">
-                    <span>GitHub ↗</span>
-                  </a>
-                </div>
-              </article>
-
-              <!-- Project 2: TaskFlow API -->
-              <article class="project-card" data-category="fastapi">
-                <div class="project-card-top">
-                  <div class="project-card-header">
-                    <span class="project-category-badge">FastAPI · Multi-Tenant SaaS</span>
-                  </div>
-                  <h3 class="project-title">TaskFlow API</h3>
-                  <p class="project-desc">A multi-tenant project management backend, like a small Jira or Trello API. Teams get workspaces with owner, admin, member, and viewer roles, private and public projects, tasks with filters, comments, and an audit log of every change. Logging out kills all of a user’s tokens instantly.</p>
-                </div>
-
-                <div class="project-impact-box amber">
-                  <span class="project-impact-text">⚡ 4-Tier RBAC · Workspace Audit Log · Instant Token Revocation</span>
-                </div>
-
-                <div class="project-tech-tags">
-                  <span class="tech-tag">FastAPI</span>
-                  <span class="tech-tag">PostgreSQL</span>
-                  <span class="tech-tag">Redis</span>
-                  <span class="tech-tag">Alembic</span>
-                  <span class="tech-tag">Docker</span>
-                  <span class="tech-tag">GitHub Actions</span>
-                  <span class="tech-tag">Postman</span>
-                </div>
-
-                <div class="project-card-footer">
-                  <button class="btn-project-cta" data-project-id="project-management-api" aria-label="Explore architecture diagram of TaskFlow API">
-                    <span>Architecture Diagram ↗</span>
-                  </button>
-
-                  <a href="https://github.com/abdulsamadchishti07/Project-Management-API" target="_blank" rel="noopener noreferrer" class="btn-project-github" aria-label="View TaskFlow API on GitHub">
-                    <span>GitHub ↗</span>
-                  </a>
-
-                  <a href="https://github.com/abdulsamadchishti07/Project-Management-API#api-testing--postman" target="_blank" rel="noopener noreferrer" class="btn-project-github" aria-label="View TaskFlow API Postman collection on GitHub">
-                    <span>Postman ↗</span>
-                  </a>
-                </div>
-              </article>
-
-              <!-- Project 3: Ecommerce -->
-              <article class="project-card" data-category="django">
-                <div class="project-card-top">
-                  <div class="project-card-header">
-                    <span class="project-category-badge">Django · Modular Backend</span>
-                  </div>
-                  <h3 class="project-title">Django E-Commerce Engine</h3>
-                  <p class="project-desc">Containerized e-commerce backend featuring OTP verification, OAuth2 social sign-in, relational product catalog, session/DB cart synchronization, and atomic checkout order workflows.</p>
-                </div>
-
-                <div class="project-impact-box sage">
-                  <span class="project-impact-text">⚡ OTP + OAuth2 Auth · Atomic Order Checkout · Docker Compose</span>
-                </div>
-
-                <div class="project-tech-tags">
-                  <span class="tech-tag">Django</span>
-                  <span class="tech-tag">Python</span>
-                  <span class="tech-tag">PostgreSQL</span>
-                  <span class="tech-tag">Docker</span>
-                  <span class="tech-tag">Git</span>
-                </div>
-
-                <div class="project-card-footer">
-                  <button class="btn-project-cta" data-project-id="ecommerce-backend" aria-label="Explore architecture of Django E-Commerce Engine">
-                    <span>Architecture &amp; Details ↗</span>
-                  </button>
-
-                  <a href="https://github.com/abdulsamadchishti07/Ecommerce" target="_blank" rel="noopener noreferrer" class="btn-project-github" aria-label="View Ecommerce on GitHub">
-                    <span>GitHub ↗</span>
-                  </a>
-                </div>
-              </article>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 03 Backend Decision Ladder & Technical Stack -->
+    <!-- 04 Backend Decision Ladder & Technical Stack -->
     <section id="skills" class="sec" aria-labelledby="skills-heading">
       <div class="wrap">
         <div class="in">
-          <div class="sh"><span class="no holo">03</span>Stack &amp; Ladder</div>
+          <div class="sh"><span class="no holo">04</span>Stack &amp; Ladder</div>
           <div>
             <h2 id="skills-heading" class="decode">How a request survives<br><em>my backend stack.</em></h2>
             <p class="lead">
@@ -576,18 +615,18 @@
             </p>
 
             <div class="switch ex" role="tablist" aria-label="Backend Request Scenarios">
-              <button role="tab" aria-selected="false" data-ex="burst">100rps burst from one IP</button>
-              <button role="tab" aria-selected="false" data-ex="tenant">Viewer tries to delete project</button>
-              <button role="tab" aria-selected="false" data-ex="cache">Repeated dashboard read</button>
-              <button role="tab" aria-selected="true" data-ex="seat">2 users book the last ticket</button>
+              <button role="tab" type="button" aria-selected="false" data-ex="burst">100rps burst from one IP</button>
+              <button role="tab" type="button" aria-selected="false" data-ex="tenant">Viewer tries to delete project</button>
+              <button role="tab" type="button" aria-selected="false" data-ex="cache">Repeated dashboard read</button>
+              <button role="tab" type="button" aria-selected="true" data-ex="seat">2 users book the last ticket</button>
             </div>
 
             <ol class="list ladder">
               <li><span class="i">01</span><span class="q">Edge Rate Limiter &amp; IP Guard</span><span class="a">pass</span></li>
-              <li><span class="i">02</span><span class="q">JWT Auth &amp; Workspace RBAC Scope</span><span class="a">pass</span></li>
-              <li><span class="i">03</span><span class="q">Redis Read-Through Cache Layer</span><span class="a">pass</span></li>
-              <li><span class="i">04</span><span class="q">Redis Distributed Lock + PostgreSQL Row Lock</span><span class="a">SELECT ... FOR UPDATE</span></li>
-              <li><span class="i">05</span><span class="q">Celery Async Worker &amp; Audit Log</span><span class="a">queued post-commit</span></li>
+              <li><span class="i">02</span><span class="q">JWT Auth, token_version &amp; Workspace RBAC</span><span class="a">pass</span></li>
+              <li><span class="i">03</span><span class="q">Redis Cache-Aside Read Layer</span><span class="a">pass</span></li>
+              <li><span class="i">04</span><span class="q">PostgreSQL Row Lock (SELECT ... FOR UPDATE)</span><span class="a">ORDER BY id ASC</span></li>
+              <li><span class="i">05</span><span class="q">Background Task &amp; Atomic Audit Log</span><span class="a">queued post-commit</span></li>
             </ol>
             <p class="sr" id="ladder-say" aria-live="polite"></p>
 
@@ -817,103 +856,38 @@
       </div>
     </section>
 
-    <!-- 04 Experience -->
-    <section id="experience" class="sec" aria-labelledby="experience-heading">
-      <div class="wrap">
-        <div class="in">
-          <div class="sh"><span class="no holo">04</span>Experience</div>
-          <div>
-            <h2 id="experience-heading" class="decode">Shipped in teams.<br><em>Tested in production workflows.</em></h2>
-            <p class="lead">
-              Hands-on software engineering internships and backend training across FastAPI, Django, relational databases, and agile team delivery.
-            </p>
-
-            <div class="timeline-list">
-              <!-- Moiz Tech Hub -->
-              <div class="timeline-card">
-                <span class="timeline-period">Jul 2026 — Aug 2026 · Remote</span>
-                <h3 class="timeline-role">Software Engineer Intern — Moiz Tech Hub</h3>
-                <p class="experience-meta">FastAPI · PostgreSQL · Redis · Multi-Tenant Architecture</p>
-                <p class="timeline-summary">
-                  Engineered TaskFlow API, a multi-tenant project management REST API with FastAPI — implemented JWT authentication, workspace-scoped role-based access control (owner/admin/member/viewer), and a projects → tasks → comments relational hierarchy. Integrated Redis caching and rate limiting, background email notifications, and soft deletes with audit logging.
-                </p>
-                <div class="timeline-tags">
-                  <span class="tech-tag">FastAPI</span>
-                  <span class="tech-tag">PostgreSQL</span>
-                  <span class="tech-tag">Redis</span>
-                  <span class="tech-tag">JWT RBAC</span>
-                  <span class="tech-tag">Alembic</span>
-                </div>
-              </div>
-
-              <!-- Enigmatix -->
-              <div class="timeline-card">
-                <span class="timeline-period">Aug 2025 — Dec 2025 · Bahawalpur</span>
-                <h3 class="timeline-role">Backend Trainee — Enigmatix</h3>
-                <p class="experience-meta">Django · Python · Relational Schema Design · REST APIs</p>
-                <p class="timeline-summary">
-                  Trained in backend web engineering using Django and Python. Built and tested RESTful APIs, designed normalized relational database schemas, handled HTTP request/response lifecycles, and collaborated using Git workflows on production-style codebases.
-                </p>
-                <div class="timeline-tags">
-                  <span class="tech-tag">Django</span>
-                  <span class="tech-tag">Python</span>
-                  <span class="tech-tag">MySQL / PostgreSQL</span>
-                  <span class="tech-tag">REST APIs</span>
-                </div>
-              </div>
-
-              <!-- WebXMeta -->
-              <div class="timeline-card">
-                <span class="timeline-period">Mar 2025 — Jul 2025 · Bahawalpur</span>
-                <h3 class="timeline-role">Associate — WebXMeta</h3>
-                <p class="experience-meta">Client Scoping · Technical Communication · Agency Workflows</p>
-                <p class="timeline-summary">
-                  Collaborated across technical scoping, client communication, lead qualification, and cross-functional delivery workflows in a fast-paced IT agency environment.
-                </p>
-                <div class="timeline-tags">
-                  <span class="tech-tag">Technical Scoping</span>
-                  <span class="tech-tag">Client Communication</span>
-                  <span class="tech-tag">Cross-Functional Workflows</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- 05 Contact & Terminal -->
     <section id="contact" class="sec" aria-labelledby="contact-heading">
       <div class="wrap">
         <div class="in">
-          <div class="sh"><span class="no holo">05</span>Connect</div>
+          <div class="sh"><span class="no holo">05</span>Contact</div>
           <div>
             <h2 id="contact-heading" class="decode">One command.<br><em>Let's build together.</em></h2>
             <p class="lead">
-              Open for Backend Engineer roles, junior/associate opportunities, internships, and technical collaborations.
+              Open for Junior Python Backend Developer roles, associate backend positions, and technical collaborations.
             </p>
 
             <!-- Self-Typing Terminal Banner -->
             <div class="cmd-connect">
               <pre id="contact-cmd-pre"><span class="p">$ </span>curl -s https://abdulsamadchishti.dev/status.json
-{"developer": "Abdul Samad Chishti", "status": "open_to_work", "stack": ["Python", "FastAPI", "Django", "PostgreSQL", "Redis"]}</pre>
+{"developer": "Abdul Samad Chishti", "role": "Junior Python Backend Developer", "status": "open_to_work", "location": "Bahawalpur, PK (Remote / Relocation)", "stack": ["Python", "FastAPI", "Django", "PostgreSQL", "Redis"]}</pre>
             </div>
 
             <div class="contact-grid">
               <!-- Left: Direct Channels -->
               <div class="contact-card">
                 <div>
-                  <h3 class="card-title-lg">Direct Endpoints</h3>
+                  <h3 class="card-title-lg">Contact me</h3>
                   <p class="card-desc-muted">
                     Copy my email in one click or reach out directly on GitHub, LinkedIn, or X.
                   </p>
 
                   <div class="email-copy-box">
                     <div>
-                      <span class="contact-label-sub">SSH / Mailto</span>
+                      <span class="contact-label-sub">Email</span>
                       <span class="email-address-text">abdulsamadchishti07@gmail.com</span>
                     </div>
-                    <button id="btn-copy-email" class="btn-copy-email" aria-label="Copy email address to clipboard">
+                    <button id="btn-copy-email" type="button" class="btn-copy-email" aria-label="Copy email address to clipboard">
                       <span class="btn-copy-text">copy</span>
                     </button>
                   </div>
@@ -990,42 +964,44 @@
               <!-- Right: Interactive Contact Form -->
               <div class="contact-card">
                 <div>
-                  <h3 class="card-title-lg">POST /messages</h3>
+                  <h3 id="contact-form-heading" class="card-title-lg">Send a message</h3>
                   <p class="card-desc-muted">
-                    Send a direct payload to my inbox — hiring inquiries, backend roles, or project feedback.
+                    Send a message directly to my inbox — hiring inquiries, backend roles, or project feedback.
                   </p>
 
-                  <form id="contact-form" class="contact-form" novalidate>
-                    <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+                  <form id="contact-form" class="contact-form" aria-labelledby="contact-form-heading" novalidate>
+                    <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
                     <input type="hidden" name="_captcha" value="false">
 
                     <div class="form-group">
-                      <label for="contact-name" class="form-label">Name / Organization</label>
-                      <input type="text" id="contact-name" name="name" class="form-input" placeholder="Recruiter or Engineer Name" required minlength="2">
-                      <span class="form-error-msg">Please enter your name.</span>
+                      <label for="contact-name" class="form-label">Name</label>
+                      <input type="text" id="contact-name" name="name" class="form-input" placeholder="Your name or company" required minlength="2" autocomplete="name" aria-describedby="name-error">
+                      <span id="name-error" class="form-error-msg">Please enter your name (at least 2 characters).</span>
                     </div>
 
                     <div class="form-group">
-                      <label for="contact-email" class="form-label">Return Email</label>
-                      <input type="email" id="contact-email" name="email" class="form-input" placeholder="you@company.com" required autocomplete="email">
-                      <span class="form-error-msg">Please enter a valid email address.</span>
+                      <label for="contact-email" class="form-label">Email</label>
+                      <input type="email" id="contact-email" name="email" class="form-input" placeholder="you@company.com" required autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="email-error">
+                      <span id="email-error" class="form-error-msg">Please enter a valid email address.</span>
                     </div>
 
                     <div class="form-group">
-                      <label for="contact-subject" class="form-label">Subject / Role</label>
-                      <input type="text" id="contact-subject" name="subject" class="form-input" placeholder="Backend Engineer Role / Collaboration" required>
-                      <span class="form-error-msg">Please provide a subject.</span>
+                      <label for="contact-subject" class="form-label">Subject</label>
+                      <input type="text" id="contact-subject" name="subject" class="form-input" placeholder="Backend role or project inquiry" required aria-describedby="subject-error">
+                      <span id="subject-error" class="form-error-msg">Please provide a subject.</span>
                     </div>
 
                     <div class="form-group">
-                      <label for="contact-message" class="form-label">Payload</label>
-                      <textarea id="contact-message" name="message" class="form-textarea" placeholder="Tell me about the team, role, or backend problem..." required minlength="10"></textarea>
-                      <span class="form-error-msg">Message must be at least 10 characters.</span>
+                      <label for="contact-message" class="form-label">Message</label>
+                      <textarea id="contact-message" name="message" class="form-textarea" placeholder="Tell me about the team, role, or backend problem..." required minlength="10" aria-describedby="message-error"></textarea>
+                      <span id="message-error" class="form-error-msg">Message must be at least 10 characters.</span>
                     </div>
 
                     <button type="submit" class="pill btn-form-submit">
                       <span>Send Message →</span>
                     </button>
+
+                    <p id="form-status" class="form-status" role="status" aria-live="polite" hidden></p>
                   </form>
                 </div>
               </div>
@@ -1075,6 +1051,6 @@
   </footer>
 
   <!-- Application Module Script -->
-  <script type="module" src="js/app.js?v=5.2"></script>
+  <script type="module" src="js/app.js?v=6.2"></script>
 </body>
 </html>

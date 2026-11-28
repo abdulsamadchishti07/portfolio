@@ -33,18 +33,30 @@ export function initContact() {
 
   // Modern Accessible Form Validation (:user-invalid sync with aria-invalid)
   if (contactForm) {
-    const inputs = contactForm.querySelectorAll('input, textarea');
+    const inputs = contactForm.querySelectorAll('input:not([name="_honey"]):not([type="hidden"]), textarea');
+    const formStatus = document.getElementById('form-status');
+
+    const setFormStatus = (type, message) => {
+      if (formStatus) {
+        formStatus.hidden = false;
+        formStatus.className = `form-status ${type === 'success' ? 'is-success' : 'is-error'}`;
+        formStatus.textContent = `${type === 'success' ? '✓' : '⚠'} ${message}`;
+      }
+      showToast(message);
+    };
 
     const syncAria = (el) => {
-      if (el.matches(':user-invalid')) {
+      if (!el.validity.valid) {
         el.setAttribute('aria-invalid', 'true');
-      } else if (el.matches(':user-valid')) {
+      } else {
         el.removeAttribute('aria-invalid');
       }
     };
 
     inputs.forEach((input) => {
-      input.addEventListener('blur', () => syncAria(input));
+      input.addEventListener('blur', () => {
+        if (input.value !== '' || input.matches(':user-invalid')) syncAria(input);
+      });
       input.addEventListener('input', () => {
         if (input.hasAttribute('aria-invalid')) {
           syncAria(input);
@@ -56,7 +68,11 @@ export function initContact() {
       e.preventDefault();
 
       if (!contactForm.checkValidity()) {
+        inputs.forEach((input) => {
+          if (!input.validity.valid) input.setAttribute('aria-invalid', 'true');
+        });
         contactForm.reportValidity();
+        contactForm.querySelector(':invalid')?.focus();
         return;
       }
 
@@ -65,6 +81,7 @@ export function initContact() {
 
       submitBtn.disabled = true;
       submitBtn.innerHTML = `<span>Sending...</span>`;
+      if (formStatus) formStatus.hidden = true;
 
       // FormSubmit.co AJAX endpoint (free, zero API key, forwards to abdulsamadchishti07@gmail.com)
       const FORM_ENDPOINT = 'https://formsubmit.co/ajax/abdulsamadchishti07@gmail.com';
@@ -89,14 +106,22 @@ export function initContact() {
           body: JSON.stringify(payload)
         });
 
-        if (res.ok) {
+        const data = await res.json().catch(() => null);
+        const succeeded = res.ok && data && (data.success === true || data.success === 'true');
+
+        if (succeeded) {
           contactForm.reset();
-          showToast('Thank you! Your message has been sent successfully.');
+          inputs.forEach((input) => input.removeAttribute('aria-invalid'));
+          setFormStatus('success', 'Message sent. Thanks for reaching out — I will reply shortly.');
         } else {
-          throw new Error(`Submission failed with status: ${res.status}`);
+          const detail = data && typeof data.message === 'string' && data.message.trim()
+            ? ` (${data.message.trim()})`
+            : '';
+          throw new Error(`Submission rejected${detail}`);
         }
       } catch (err) {
-        showToast('Message could not be sent. Please email directly at abdulsamadchishti07@gmail.com');
+        // Keep form values intact on error so visitors never lose their message
+        setFormStatus('error', 'Could not send message. Your text was kept — try again or email abdulsamadchishti07@gmail.com directly.');
       } finally {
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalHtml;
